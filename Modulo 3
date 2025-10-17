@@ -1,0 +1,357 @@
+MODULO III:Tareas avanzadas y administracion de servicios de Red
+
+==============================================================================================================================================
+
+##Práctica 1: GRUB y recuperación de root / Ubuntu
+
+==============================================================================================================================================
+
+-Configuración de GRUB-
+
+sudo nano /etc/default/grub
+(Para editar con nano el archivo de texto del GRUB)
+
+sudo vi /etc/default/grub
+(Alternativa usando Vi o Vim, útil para usuarios avanzados)
+
+sudo gedit /etc/default/grub
+(Alternativa gráfica si se dispone de entorno de escritorio)
+
+sudo leafpad /etc/default/grub
+(Otra alternativa gráfica ligera para editar archivos de texto)
+
+Cambiar la línea que dice GRUB_TIMEOUT=0 a GRUB_TIMEOUT=20
+(Para cambiar el tiempo de espera de 0 a 20 segundos)
+
+cat /etc/default/grub
+(Para confirmar que el archivo fue editado correctamente)
+
+grep GRUB_TIMEOUT /etc/default/grub
+(Alternativa para filtrar únicamente la línea de GRUB_TIMEOUT)
+
+sudo update-grub
+(Para aplicar los cambios y regenerar la configuración de GRUB)
+
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+(Alternativa que genera el archivo de configuración manualmente)
+
+sudo reboot
+(Para reiniciar y comprobar el cambio)
+
+systemctl reboot
+(Alternativa para reiniciar el sistema usando systemd)
+
+shutdown -r now
+(Reinicio inmediato usando el comando shutdown)
+
+
+-Como recuperar una contraseña root-
+
+**Método 1: Modo recuperación GRUB**
+
+1-Reiniciar el sistema y mantener Shift o Esc para mostrar el menú GRUB
+
+2-Seleccionar Advanced options for Ubuntu
+
+3-Elegir la opción que termina con (recovery mode) y presionar e para editar
+
+4-En la línea que empieza con linux, reemplazar ro recovery nomodeset dis_ucode_idr por rw init=/bin/bash
+
+5-Presionar Ctrl + X o F10 para iniciar
+
+6-Cuando aparezca el símbolo del sistema, escribir:
+
+passwd root
+(Cambia la contraseña del usuario root)
+
+su
+(Alternativa para cambiar al usuario root si se tiene otra cuenta con privilegios)
+
+sudo passwd root
+(Para cambiar la contraseña ejecutando con privilegios)
+
+7-Reiniciar con:
+
+exec /sbin/init
+(O iniciar de nuevo el sistema desde el modo shell)
+
+reboot
+(Alternativa para reinicio)
+
+**Método 2: Usando Live CD / USB**
+
+sudo mount /dev/sda1 /mnt
+(Monta la partición del sistema desde el Live CD)
+
+sudo chroot /mnt
+(Cambia el entorno raíz al del sistema montado para ejecutar passwd)
+
+passwd root
+(Cambia la contraseña del usuario root)
+
+exit
+(Sale del chroot)
+
+sudo reboot
+(Reinicia el sistema)
+
+
+
+-Comprobar que se recuperó la contraseña-
+
+sudo su
+(Acceder temporalmente a root para comprobar)
+
+su -
+(Alternativa para cambiar a root solicitando la nueva contraseña)
+
+whoami
+(Muestra el usuario actual, para confirmar que se tiene acceso root)
+
+id
+(Muestra los IDs de usuario y grupo, confirmando privilegios)
+
+==============================================================================================================================================
+
+##Práctica 2: Script Bash / Ubuntu
+
+==============================================================================================================================================
+
+-Crear un script-
+
+sudo nano nombre.sh
+(Para crear o editar un script en bash)
+
+sudo vi nombre.sh
+(Alternativa usando Vi)
+
+sudo gedit nombre.sh
+(Alternativa gráfica)
+
+#!/bin/bash
+(Para indicar que el archivo será ejecutado como script bash)
+
+RUTA="/home/jose20250755/"
+(Variable que define la ruta del usuario)
+
+FECHA=$(date +"%d-%m-%Y:%H:%M")
+(Variable que obtiene la fecha y hora actual)
+
+COPIA="backup-$FECHA.tar.gz"
+(Variable que define el nombre del backup usando la fecha y hora)
+
+tar -czvf "$COPIA" "$RUTA"
+(Crea un archivo comprimido en .tar.gz)
+
+tar -cvf "$COPIA.tar" "$RUTA"
+(Alternativa sin compresión)
+
+zip -r "$COPIA.zip" "$RUTA"
+(Alternativa usando zip)
+
+7z a "$COPIA.7z" "$RUTA"
+(Usando 7zip, si está instalado)
+
+rsync -av --progress "$RUTA" "$COPIA"/
+(Otra opción de backup sincronizado con rsync)
+
+echo "Se ha realizado el backup de manera exitosa: $COPIA"
+(Mensaje de confirmación)
+
+sudo chmod +x nombre.sh
+(Para dar permisos de ejecución)
+
+./nombre.sh
+(Ejecuta el script)
+
+
+
+-Crear segundo script-
+
+sudo nano nombre.sh
+(Para capturar ifconfig en un archivo)
+
+#!/bin/bash
+(Define script bash)
+
+echo "Introduzca el nombre del archivo"
+(Mensaje para que el usuario escriba un nombre)
+
+read NOMBRE
+(Lee el nombre del usuario)
+
+RUTA="/home/jose20250755/Escritorio/$NOMBRE.txt"
+(Define la ruta y el nombre del archivo)
+
+ifconfig > "$RUTA"
+(Guarda salida de ifconfig en el archivo)
+
+ip a > "$RUTA"
+(Alternativa moderna)
+
+ip addr show > "$RUTA"
+(Otra variante equivalente)
+
+nmcli device show > "$RUTA"
+(Alternativa mostrando información de conexiones con NetworkManager)
+
+echo "Se ha creado el archivo en: $RUTA"
+(Mensaje final)
+
+sudo chmod +x nombre.sh
+(Para dar permisos de ejecución)
+
+./nombre.sh
+(Ejecuta el script)
+
+==============================================================================================================================================
+
+##Práctica 3: Generación de llaves SSH / Ubuntu
+
+==============================================================================================================================================
+
+-Configurar la VM en modo Bridge y probar conexión-
+
+ip a
+(Muestra interfaces de red)
+
+ifconfig
+(Alternativa)
+
+hostname -I
+(Muestra IP)
+
+nmcli device show
+(Alternativa detallada usando NetworkManager)
+
+ping (IP_VM)
+(Desde Windows)
+
+ping -c 4 (IP)
+(Prueba cuatro pings desde Linux)
+
+fping (IP)
+(Prueba rápida de ping múltiple)
+
+traceroute IP
+(Verifica ruta de red hasta la VM)
+
+netcat -zv IP 22
+(Prueba conectividad al puerto SSH)
+
+
+-Instalar y habilitar SSH-
+
+sudo apt install openssh-server
+(Instala servidor SSH)
+
+sudo apt-get install openssh-server
+(Alternativa clásica)
+
+sudo systemctl start ssh
+(Inicia el servicio)
+
+sudo service ssh start
+(Alternativa clásica)
+
+sudo systemctl enable ssh
+(Habilita inicio automático)
+
+sudo service ssh enable
+(Alternativa)
+
+sudo systemctl status ssh
+(Muestra estado)
+
+sudo service ssh status
+(Alternativa)
+
+sudo systemctl stop ssh
+(Detiene servicio)
+
+sudo service ssh stop
+(Alternativa)
+
+ssh usuario@IP
+(Conéctate usando usuario y contraseña)
+
+ssh -v usuario@IP
+(Verifica en modo verbose)
+
+
+-Crear carpeta y archivo para llaves-
+
+mkdir -p ~/.ssh
+(Crea carpeta para llaves)
+
+cd ~/.ssh
+(Entra al directorio)
+
+touch authorized_keys
+(Crea archivo para llaves públicas)
+
+nano authorized_keys
+(Editar archivo)
+
+vi authorized_keys
+(Alternativa)
+
+ls
+(Verifica archivo)
+
+sudo chmod 600 authorized_keys
+(Permisos correctos para autenticación)
+
+chmod 700 ~/.ssh
+(Permisos del directorio)
+
+chown usuario:usuario -R ~/.ssh
+(Asegura que propietario sea el usuario)
+
+
+-Generar par de llaves en Windows-
+
+ssh-keygen
+(Genera par de llaves pública y privada)
+
+puttygen
+(Genera llaves usando PuTTY)
+
+Ruta predeterminada:
+C:\Users\usuario.ssh\id_rsa (privada)
+C:\Users\usuario.ssh\id_rsa.pub (pública)
+
+Dejar passphrase en blanco para no pedir contraseña
+
+
+-Copiar llave pública al servidor-
+
+ssh-copy-id usuario@IP
+(Copia automáticamente la llave)
+
+scp C:\Users\usuario.ssh\id_rsa.pub usuario@IP:~
+(Copia archivo manualmente)
+
+cat id_rsa.pub >> ~/.ssh/authorized_keys
+(Añade llave al archivo)
+
+chmod 600 ~/.ssh/authorized_keys
+(Permisos correctos)
+
+chmod 700 ~/.ssh
+(Permisos del directorio)
+
+chown usuario:usuario -R ~/.ssh
+(Asegura propiedad correcta)
+
+ssh usuario@IP
+(Conexión sin contraseña)
+
+ssh -v usuario@IP
+(Depuración de uso de llave)
+
+
+
+**Jose Miguel García Báez - 20250755**
+
+
